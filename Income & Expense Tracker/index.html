@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple income and expense tracker for students.">
+  <title>Pocket Ledger – Income & Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <h1 class="brand">Pocket Ledger</h1>
+      <div class="header-actions">
+        <p class="user-greeting" id="user-greeting" hidden></p>
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-pressed="false">
+          <span aria-hidden="true" id="theme-icon">🌙</span>
+          <span id="theme-label">Dark mode</span>
+        </button>
+        <button id="logout-btn" class="btn btn-ghost" type="button" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sign in / Sign up -->
+  <main id="auth-view" class="container auth-view">
+    <section class="panel auth-panel" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Welcome to Pocket Ledger</h2>
+      <p class="hint auth-intro">Sign in to see your own transactions, or create a free account.</p>
+
+      <div class="tabs" role="group" aria-label="Choose sign in or sign up">
+        <button type="button" class="tab" id="tab-signin" aria-pressed="true">Sign in</button>
+        <button type="button" class="tab" id="tab-signup" aria-pressed="false">Sign up</button>
+      </div>
+
+      <form id="signin-form" novalidate>
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input type="email" id="signin-email" autocomplete="email" aria-describedby="signin-email-error">
+          <p class="error" id="signin-email-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="signin-password">Password</label>
+          <input type="password" id="signin-password" autocomplete="current-password" aria-describedby="signin-password-error">
+          <p class="error" id="signin-password-error" role="alert"></p>
+        </div>
+        <p class="error form-error" id="signin-form-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+
+      <form id="signup-form" novalidate hidden>
+        <div class="field">
+          <label for="signup-name">Full name</label>
+          <input type="text" id="signup-name" autocomplete="name" maxlength="40" aria-describedby="signup-name-error">
+          <p class="error" id="signup-name-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" autocomplete="email" aria-describedby="signup-email-error">
+          <p class="error" id="signup-email-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="signup-password">Password (6+ characters)</label>
+          <input type="password" id="signup-password" autocomplete="new-password" aria-describedby="signup-password-error">
+          <p class="error" id="signup-password-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="signup-confirm">Confirm password</label>
+          <input type="password" id="signup-confirm" autocomplete="new-password" aria-describedby="signup-confirm-error">
+          <p class="error" id="signup-confirm-error" role="alert"></p>
+        </div>
+        <p class="error form-error" id="signup-form-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="main" class="container" hidden>
+
+    <!-- Summary cards -->
+    <section aria-labelledby="summary-heading" class="summary">
+      <h2 id="summary-heading" class="visually-hidden">Summary</h2>
+      <article class="card card-income">
+        <h3 class="card-title">Total income</h3>
+        <p class="card-value" id="total-income">₹0.00</p>
+      </article>
+      <article class="card card-expense">
+        <h3 class="card-title">Total expenses</h3>
+        <p class="card-value" id="total-expense">₹0.00</p>
+      </article>
+      <article class="card card-balance">
+        <h3 class="card-title">Balance</h3>
+        <p class="card-value" id="balance" aria-live="polite">₹0.00</p>
+        <p class="card-sub" id="converted-balance" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <div class="layout">
+      <!-- Form -->
+      <section aria-labelledby="form-heading" class="panel form-panel">
+        <h2 id="form-heading">Add a transaction</h2>
+        <form id="transaction-form" novalidate>
+          <div class="field">
+            <label for="description">Description</label>
+            <input type="text" id="description" name="description" maxlength="60" placeholder="e.g. Canteen lunch" autocomplete="off" aria-describedby="description-error">
+            <p class="error" id="description-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount (₹)</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0" inputmode="decimal" placeholder="0.00" aria-describedby="amount-error">
+            <p class="error" id="amount-error" role="alert"></p>
+          </div>
+
+          <fieldset class="field type-field">
+            <legend>Type</legend>
+            <div class="segmented">
+              <input type="radio" id="type-income" name="type" value="income" checked>
+              <label for="type-income">Income</label>
+              <input type="radio" id="type-expense" name="type" value="expense">
+              <label for="type-expense">Expense</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category" aria-describedby="category-error">
+              <option value="">Choose a category</option>
+              <option>Allowance</option>
+              <option>Salary</option>
+              <option>Food</option>
+              <option>Transport</option>
+              <option>Books &amp; Study</option>
+              <option>Entertainment</option>
+              <option>Shopping</option>
+              <option>Bills</option>
+              <option>Other</option>
+            </select>
+            <p class="error" id="category-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" aria-describedby="date-error">
+            <p class="error" id="date-error" role="alert"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">Add transaction</button>
+            <button type="button" class="btn btn-ghost" id="cancel-edit" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- List -->
+      <section aria-labelledby="list-heading" class="panel list-panel">
+        <div class="list-head">
+          <h2 id="list-heading">Transactions</h2>
+          <button type="button" class="btn btn-ghost" id="export-btn">Export CSV</button>
+        </div>
+
+        <form class="filters" id="filters" aria-label="Filter transactions" onsubmit="return false">
+          <div class="field">
+            <label for="filter-search">Search</label>
+            <input type="search" id="filter-search" placeholder="Search description">
+          </div>
+          <div class="field">
+            <label for="filter-type">Type</label>
+            <select id="filter-type">
+              <option value="all">All</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="all">All</option>
+            </select>
+          </div>
+        </form>
+
+        <ul id="transaction-list" class="transaction-list"></ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-icon" aria-hidden="true">🧾</p>
+          <p class="empty-title">No transactions yet</p>
+          <p class="empty-text">Add your first income or expense using the form to start tracking.</p>
+          <button type="button" class="btn btn-primary" id="empty-add-btn">Add your first transaction</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Category summary + currency -->
+    <section aria-labelledby="insights-heading" class="insights">
+      <h2 id="insights-heading" class="visually-hidden">Insights</h2>
+
+      <div class="panel">
+        <h3>Spending by category</h3>
+        <div id="category-chart" class="bars"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Balance in another currency</h3>
+        <div class="currency-row">
+          <div class="field">
+            <label for="currency-select">Convert to</label>
+            <select id="currency-select">
+              <option value="">Choose currency</option>
+              <option value="AUD">AUD – Australian Dollar</option>
+              <option value="BGN">BGN – Bulgarian Lev</option>
+              <option value="BRL">BRL – Brazilian Real</option>
+              <option value="CAD">CAD – Canadian Dollar</option>
+              <option value="CHF">CHF – Swiss Franc</option>
+              <option value="CNY">CNY – Chinese Yuan</option>
+              <option value="CZK">CZK – Czech Koruna</option>
+              <option value="DKK">DKK – Danish Krone</option>
+              <option value="EUR">EUR – Euro</option>
+              <option value="GBP">GBP – British Pound</option>
+              <option value="HKD">HKD – Hong Kong Dollar</option>
+              <option value="HUF">HUF – Hungarian Forint</option>
+              <option value="IDR">IDR – Indonesian Rupiah</option>
+              <option value="ILS">ILS – Israeli Shekel</option>
+              <option value="ISK">ISK – Icelandic Krona</option>
+              <option value="JPY">JPY – Japanese Yen</option>
+              <option value="KRW">KRW – South Korean Won</option>
+              <option value="MXN">MXN – Mexican Peso</option>
+              <option value="MYR">MYR – Malaysian Ringgit</option>
+              <option value="NOK">NOK – Norwegian Krone</option>
+              <option value="NZD">NZD – New Zealand Dollar</option>
+              <option value="PHP">PHP – Philippine Peso</option>
+              <option value="PLN">PLN – Polish Zloty</option>
+              <option value="RON">RON – Romanian Leu</option>
+              <option value="SEK">SEK – Swedish Krona</option>
+              <option value="SGD">SGD – Singapore Dollar</option>
+              <option value="THB">THB – Thai Baht</option>
+              <option value="TRY">TRY – Turkish Lira</option>
+              <option value="USD">USD – US Dollar</option>
+              <option value="ZAR">ZAR – South African Rand</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint" id="currency-status" aria-live="polite">Rates come from a free exchange-rate API.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
